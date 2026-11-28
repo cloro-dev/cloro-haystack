@@ -1,7 +1,9 @@
 """Offline tests for cloro-haystack.
 
 All HTTP goes through an httpx.MockTransport, so no test calls the cloro API.
-The fixtures are shortened copies of real cloro API responses.
+The fixtures are shortened copies of real cloro API responses, except
+meta_ai.json, which is a shortened copy of the docs example (the endpoint
+was not live when it was written).
 """
 
 import asyncio
@@ -218,7 +220,13 @@ def test_websearch_run_async(api):
 
 @pytest.mark.parametrize(
     ("engine", "path"),
-    [("chatgpt", "chatgpt"), ("aimode", "aimode"), ("gemini", "gemini"), ("bing_aimode", "bing/aimode")],
+    [
+        ("chatgpt", "chatgpt"),
+        ("aimode", "aimode"),
+        ("gemini", "gemini"),
+        ("bing_aimode", "bing/aimode"),
+        ("meta_ai", "meta-ai"),
+    ],
 )
 def test_ai_answer_request(api, engine, path):
     api.respond(httpx.Response(200, json=_load("aimode.json")))
@@ -252,6 +260,19 @@ def test_ai_answer_bing_aimode_output(api):
     assert result["replies"] == [payload["result"]["markdown"]]
     assert result["links"] == [s["url"] for s in payload["result"]["sources"]]
     assert result["documents"][1].content == payload["result"]["sources"][1]["label"]
+
+
+def test_ai_answer_meta_ai_output(api):
+    payload = _load("meta_ai.json")
+    api.respond(httpx.Response(200, json=payload))
+    result = CloroAIAnswer(engine="meta_ai", search_params={"state": "CA"}).run(query="crm for agencies")
+    assert str(api.calls[0].url) == "https://api.cloro.dev/v1/monitor/meta-ai"
+    assert _body(api.calls[0])["state"] == "CA"
+    assert result["replies"] == [payload["result"]["markdown"]]
+    sources = payload["result"]["sources"]
+    assert result["links"] == [s["url"] for s in sources]
+    assert result["documents"][0].content == sources[0]["label"]
+    assert result["documents"][0].meta == {"title": sources[0]["label"], "link": sources[0]["url"], "position": 1}
 
 
 def test_ai_answer_chatgpt_without_markdown_or_description(api):

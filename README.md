@@ -6,7 +6,7 @@
 | Component | cloro endpoint | Output | Credits per run |
 |---|---|---|--:|
 | `CloroWebSearch` | `POST /v1/monitor/google` or `/bing` | `documents` and `links` from Google or Bing organic results. With `include_ai_overview=True`, the AI Overview is the first Document. | 5, or 7 with the AI Overview |
-| `CloroAIAnswer` | `POST /v1/monitor/chatgpt`, `/aimode`, `/gemini` or `/bing/aimode` | `replies` (the answer as Markdown), `documents` and `links` (the cited sources) | ChatGPT 7, Google AI Mode 6, Gemini 6, Bing AI Mode 6 |
+| `CloroAIAnswer` | `POST /v1/monitor/chatgpt`, `/aimode`, `/gemini`, `/bing/aimode` or `/meta-ai` | `replies` (the answer as Markdown), `documents` and `links` (the cited sources) | ChatGPT 7, Google AI Mode 6, Gemini 6, Bing AI Mode 6, Meta AI 6 |
 
 ## Installation
 
@@ -71,7 +71,7 @@ websearch = CloroWebSearch(engine="bing", country="GB", include_ai_overview=True
 ```python
 from haystack_integrations.components.websearch.cloro import CloroAIAnswer
 
-ai_answer = CloroAIAnswer(engine="aimode")  # "chatgpt", "aimode", "gemini" or "bing_aimode"
+ai_answer = CloroAIAnswer(engine="aimode")  # "chatgpt", "aimode", "gemini", "bing_aimode" or "meta_ai"
 result = ai_answer.run(query="What is retrieval-augmented generation?")
 
 print(result["replies"][0])
@@ -85,6 +85,12 @@ so the default `timeout` is 180 seconds.
 With `engine="bing_aimode"`, the query can have a maximum of 3,500 characters after URL encoding,
 and fewer for non-Latin scripts. To send the query from a US state, set
 `search_params={"state": "CA"}` with `country="US"` (2 more credits).
+
+With `engine="meta_ai"`, the query can have a maximum of 10,000 characters. Meta AI accepts all
+countries except CN and RU. To send the query from a US state, set `search_params={"state": "CA"}`
+with `country="US"` (2 more credits). The Meta AI Markdown has no citation links, so use `documents`
+or `links` for the sources. Meta AI gives no answer to some "best X" product prompts. Those requests
+raise `CloroError`, and a retry does not help.
 
 ### In a pipeline
 

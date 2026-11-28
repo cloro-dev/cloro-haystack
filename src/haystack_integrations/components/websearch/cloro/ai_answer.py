@@ -11,7 +11,7 @@ from haystack_integrations.components.websearch.cloro._api import is_direct_link
 
 logger = logging.getLogger(__name__)
 
-Engine = Literal["chatgpt", "aimode", "gemini", "bing_aimode"]
+Engine = Literal["chatgpt", "aimode", "gemini", "bing_aimode", "meta_ai"]
 
 # The API path for each engine.
 _PATHS: dict[str, str] = {
@@ -19,6 +19,7 @@ _PATHS: dict[str, str] = {
     "aimode": "/v1/monitor/aimode",
     "gemini": "/v1/monitor/gemini",
     "bing_aimode": "/v1/monitor/bing/aimode",
+    "meta_ai": "/v1/monitor/meta-ai",
 }
 
 
@@ -27,7 +28,7 @@ class CloroAIAnswer:
     """
     Gets the answer that an AI search engine gives to a query, with the sources it cites.
 
-    The component sends the query to ChatGPT, Google AI Mode, Gemini or Bing AI Mode through the
+    The component sends the query to ChatGPT, Google AI Mode, Gemini, Bing AI Mode or Meta AI through the
     [cloro](https://cloro.dev/?utm_source=cloro-haystack&utm_medium=byok) API.
     `replies` has the answer as Markdown. `documents` has one
     Document for each cited source, with `title`, `link` and `position` in its meta.
@@ -59,18 +60,18 @@ class CloroAIAnswer:
         :param api_key:
             cloro API key. Defaults to the `CLORO_API_KEY` environment variable.
         :param engine:
-            The AI search engine: `"chatgpt"`, `"aimode"` (Google AI Mode), `"gemini"` or
-            `"bing_aimode"` (Bing AI Mode).
+            The AI search engine: `"chatgpt"`, `"aimode"` (Google AI Mode), `"gemini"`,
+            `"bing_aimode"` (Bing AI Mode) or `"meta_ai"` (Meta AI).
         :param country:
             ISO 3166-1 alpha-2 country code for the engine location.
         :param search_params:
-            Other fields for the engine request body, for example `state` for ChatGPT, Gemini or
-            Bing AI Mode. See the cloro API reference.
+            Other fields for the engine request body, for example `state` for ChatGPT, Gemini,
+            Bing AI Mode or Meta AI. See the cloro API reference.
         :param timeout:
             Request timeout in seconds. An answer can take 15 to 60 seconds.
         """
         if engine not in _PATHS:
-            msg = f"engine must be 'chatgpt', 'aimode', 'gemini' or 'bing_aimode', not {engine!r}"
+            msg = f"engine must be 'chatgpt', 'aimode', 'gemini', 'bing_aimode' or 'meta_ai', not {engine!r}"
             raise ValueError(msg)
         self.api_key = api_key
         self.engine = engine
