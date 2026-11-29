@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cloro-haystack"
-version = "0.4.0"
-description = "Haystack components for cloro: Google and Bing search results with the AI Overview, and ChatGPT, Google AI Mode, Gemini and Bing AI Mode answers with sources."
+version = "0.5.0"
+description = "Haystack components for cloro: Google and Bing search results with the AI Overview, and ChatGPT, Google AI Mode, Gemini, Bing AI Mode and Meta AI answers with sources."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["Haystack", "cloro", "Web Search", "Google", "AI Overview", "AI Mode", "ChatGPT", "Gemini", "Bing"]
+keywords = ["Haystack", "cloro", "Web Search", "Google", "AI Overview", "AI Mode", "ChatGPT", "Gemini", "Bing", "Meta AI"]
 authors = [{ name = "cloro", email = "support@cloro.dev" }]
 classifiers = [
   "Development Status :: 4 - Beta",
