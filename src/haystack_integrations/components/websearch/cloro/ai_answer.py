@@ -29,7 +29,7 @@ class CloroAIAnswer:
     Gets the answer that an AI search engine gives to a query, with the sources it cites.
 
     The component sends the query to ChatGPT, Google AI Mode, Gemini, Bing AI Mode or Meta AI through the
-    [cloro](https://cloro.dev/?utm_source=cloro-haystack&utm_medium=byok) API.
+    [cloro](https://cloro.com/?utm_source=cloro-haystack&utm_medium=byok) API.
     `replies` has the answer as Markdown. `documents` has one
     Document for each cited source, with `title`, `link` and `position` in its meta.
     The output names match `AnswerBuilder`, so you can connect the component to it directly.
