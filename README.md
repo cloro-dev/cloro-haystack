@@ -1,7 +1,7 @@
 # cloro-haystack
 
 [Haystack](https://haystack.deepset.ai) components for
-[cloro](https://cloro.dev/?utm_source=cloro-haystack&utm_medium=byok).
+[cloro](https://cloro.com/?utm_source=cloro-haystack&utm_medium=byok).
 
 | Component | cloro endpoint | Output | Credits per run |
 |---|---|---|--:|
@@ -14,7 +14,7 @@
 pip install cloro-haystack
 ```
 
-Get an API key at [dashboard.cloro.dev](https://dashboard.cloro.dev/api-keys?utm_source=cloro-haystack&utm_medium=byok).
+Get an API key at [dashboard.cloro.com](https://dashboard.cloro.com/api-keys?utm_source=cloro-haystack&utm_medium=byok).
 The free plan includes up to 3,000 credits a month. Set the key as `CLORO_API_KEY`, or pass
 `api_key=Secret.from_token(...)`.
 

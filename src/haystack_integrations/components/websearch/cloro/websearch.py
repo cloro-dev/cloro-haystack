@@ -23,7 +23,7 @@ class CloroWebSearch:
     """
     Searches Google or Bing with the cloro API and returns the results as Documents.
 
-    cloro: https://cloro.dev/?utm_source=cloro-haystack&utm_medium=byok
+    cloro: https://cloro.com/?utm_source=cloro-haystack&utm_medium=byok
 
     Each organic result becomes a Document. Its content is the result snippet. Its meta has
     `title`, `link` and `position`. With `include_ai_overview=True`, the AI Overview of the
