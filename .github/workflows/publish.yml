@@ -1,7 +1,8 @@
 # Publishes to PyPI when a merge to main changes `version` in pyproject.toml,
 # then creates the vX.Y.Z tag and GitHub Release. A version tag (v*) pushed by
 # hand also publishes.
-# PyPI trusted publishing: no API token is stored in this repository.
+# The offline and live tests (tests.yml) run first and must pass.
+# PyPI trusted publishing: no PyPI token is stored in this repository.
 name: Publish to PyPI
 
 on:
@@ -32,9 +33,16 @@ jobs:
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
-  publish:
+  # The offline and the live integration tests must pass before a release.
+  tests:
     needs: check
     if: always() && (github.ref_type == 'tag' || needs.check.outputs.new == 'true')
+    uses: ./.github/workflows/tests.yml
+    secrets: inherit
+
+  publish:
+    needs: [check, tests]
+    if: always() && needs.tests.result == 'success' && (github.ref_type == 'tag' || needs.check.outputs.new == 'true')
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

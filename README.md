@@ -5,8 +5,8 @@
 
 | Component | cloro endpoint | Output | Credits per run |
 |---|---|---|--:|
-| `CloroWebSearch` | `POST /v1/monitor/google` or `/bing` | `documents` and `links` from Google or Bing organic results. With `include_ai_overview=True`, the AI Overview is the first Document. | 5, or 7 with the AI Overview |
-| `CloroAIAnswer` | `POST /v1/monitor/chatgpt`, `/aimode`, `/gemini`, `/bing/aimode` or `/meta-ai` | `replies` (the answer as Markdown), `documents` and `links` (the cited sources) | ChatGPT 7, Google AI Mode 6, Gemini 6, Bing AI Mode 6, Meta AI 6 |
+| `CloroWebSearch` | `POST /v1/monitor/google` or `/bing` | `documents` and `links` from Google or Bing organic results. With `include_ai_overview=True`, the AI Overview is the first Document. | 3, or 5 with the AI Overview |
+| `CloroAIAnswer` | `POST /v1/monitor/chatgpt`, `/aimode`, `/gemini`, `/bing/aimode` or `/meta-ai` | `replies` (the answer as Markdown), `documents` and `links` (the cited sources) | ChatGPT 5, Google AI Mode 4, Gemini 4, Bing AI Mode 4, Meta AI 4 |
 
 ## Installation
 
@@ -133,7 +133,15 @@ uv run mypy src
 uv build
 ```
 
-The tests use `httpx.MockTransport` and do not call the cloro API.
+`uv run pytest` runs the offline tests. They use `httpx.MockTransport` and do not call the cloro API.
+
+The live integration tests in `tests/test_live.py` call the real cloro API and use about 35 credits for each run. They need an API key:
+
+```bash
+CLORO_API_KEY=... uv run pytest -m integration
+```
+
+CI runs them every Monday and before each release. The key is the repository secret `CLORO_API_KEY`. The [free plan](https://cloro.com/pricing?utm_source=cloro-haystack&utm_medium=byok) is enough to run them.
 
 ## License
 

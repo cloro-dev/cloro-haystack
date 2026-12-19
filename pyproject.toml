@@ -56,3 +56,8 @@ ban-relative-imports = "parents"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*" = ["PLR2004", "S101", "TID252", "D", "ANN"]
+
+[tool.pytest.ini_options]
+# The live tests call the real cloro API and use credits: run them with `pytest -m integration`.
+addopts = "-m 'not integration'"
+markers = ["integration: calls the real cloro API; needs CLORO_API_KEY"]

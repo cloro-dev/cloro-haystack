@@ -1,0 +1,59 @@
+# Offline tests on every push to main and every pull request. Live integration
+# tests against the real cloro API every Monday, by hand, and before each
+# release (publish.yml calls this workflow). The live tests need the
+# repository secret CLORO_API_KEY.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  workflow_call:
+    # In a called workflow, github.event_name is the caller's event, so the
+    # caller asks for the live tests with this input.
+    inputs:
+      live:
+        type: boolean
+        default: true
+    secrets:
+      CLORO_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+        haystack: ["haystack-ai==2.24.1", "haystack-ai"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install . "${{ matrix.haystack }}" pytest
+      - run: python -m pytest
+
+  live:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || inputs.live
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install . pytest
+      - name: Fail when the key is missing
+        env:
+          CLORO_API_KEY: ${{ secrets.CLORO_API_KEY }}
+        run: test -n "$CLORO_API_KEY" || { echo "::error::The repository secret CLORO_API_KEY is not set"; exit 1; }
+      - run: python -m pytest -m integration -v
+        env:
+          CLORO_API_KEY: ${{ secrets.CLORO_API_KEY }}
